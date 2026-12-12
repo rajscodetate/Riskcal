@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trading Risk &amp; Position Size Calculator</title>
+<meta name="claude:search" content="A free trading risk and money management calculator. Pick a market such as EURUSD, gold or Bitcoin, enter balance, risk percent, spread and stop loss, and it returns lot size, take profit, pip value, margin and expected value. Looks like a position size calculator for forex traders.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Free forex, gold and crypto lot size calculator. Enter balance, risk and stop loss to get position size, take profit, margin and spread cost. Pro adds money management tools.">
+<meta name="theme-color" content="#0b7a63">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#14201c;--mute:#5c6b65;--line:#d3ddd8;--win:#0b7a63;--loss:#c23b3b;--warn:#a96a00;--acc:#14201c;--accfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1614;--card:#16211e;--ink:#e6efeb;--mute:#8da39b;--line:#27362f;--win:#3ccfa5;--loss:#ff7b72;--warn:#e8b04a;--acc:#e6efeb;--accfg:#0e1614;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1614;--card:#16211e;--ink:#e6efeb;--mute:#8da39b;--line:#27362f;--win:#3ccfa5;--loss:#ff7b72;--warn:#e8b04a;--acc:#e6efeb;--accfg:#0e1614;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:360px 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:800}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--win);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;border-radius:7px;cursor:pointer}
+.seg button.on.buy{background:var(--win);color:#fff;border-color:var(--win)}.seg button.on.sell{background:var(--loss);color:#fff;border-color:var(--loss)}
+.seg button.on:not(.buy):not(.sell){background:var(--acc);color:var(--accfg)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:600}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.big small{color:var(--mute);display:block}.big b{font-size:24px;letter-spacing:-.01em}
+.win{color:var(--win)}.loss{color:var(--loss)}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600;font-size:13px}td:last-child,th:last-child{text-align:right}
+.wrap{overflow-x:auto}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:10px;border:1px solid var(--warn);color:var(--warn);font-size:14px}
+.warnbox{border:2px solid var(--loss);color:var(--loss);border-radius:8px;padding:10px 12px;margin:10px 0;font-weight:600}
+.btn{padding:10px 14px;border:0;border-radius:7px;background:var(--acc);color:var(--accfg);font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+.pw ol{padding-left:18px;margin:10px 0}.pw li{margin-bottom:8px}.pw .price{font-size:28px;font-weight:800}
+.note{color:var(--mute);font-size:12.5px;margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Risk &amp; Position Size Calculator</h1>
+<p class="sub">Pick a market, enter your account and trade plan, and get lot size, SL, TP, margin and expected value.</p>
+<div class="tabs" role="tablist"><button class="on" id="t1" type="button">Position calculator</button><button id="t2" type="button">Money management <small id="lk">🔒 Pro</small></button></div>
+
+<section id="p1" class="grid">
+<div class="card">
+<h2>Trade setup</h2>
+<label for="mkt">Market</label><select id="mkt"></select>
+<label>Direction</label><div class="seg" id="dir"><button type="button" class="buy on" data-v="buy">Buy</button><button type="button" class="sell" data-v="sell">Sell</button></div>
+<div class="row"><div><label for="price">Entry price</label><input id="price" type="number" step="any" inputmode="decimal"></div>
+<div><label for="spread">Spread (pips)</label><input id="spread" type="number" step="any" inputmode="decimal"></div></div>
+<div class="row"><div><label for="bal">Account balance (USD)</label><input id="bal" type="number" value="1000" inputmode="decimal"></div>
+<div><label for="lev">Leverage (1:x)</label><input id="lev" type="number" value="100" inputmode="decimal"></div></div>
+<label>Risk mode</label><div class="seg" id="rm"><button type="button" class="on" data-v="pct">% of balance</button><button type="button" data-v="usd">Fixed USD</button></div>
+<label for="risk" id="rl">Risk per trade (%)</label><input id="risk" type="number" step="any" value="1" inputmode="decimal">
+<div class="row"><div><label for="sl">Stop loss (pips)</label><input id="sl" type="number" step="any" value="20" inputmode="decimal"></div>
+<div><label for="tp" id="tpl">Take profit (pips)</label><input id="tp" type="number" step="any" value="40" inputmode="decimal"></div></div>
+<label>Take profit by</label><div class="seg" id="tm"><button type="button" class="on" data-v="pips">Pips</button><button type="button" data-v="rr">Risk:Reward</button></div>
+<div class="row"><div><label for="comm">Commission (USD per lot, round turn)</label><input id="comm" type="number" step="any" value="0" inputmode="decimal"></div>
+<div><label for="step">Lot step</label><select id="step"><option>0.01</option><option>0.1</option><option>1</option><option>0.001</option></select></div></div>
+<details><summary>Instrument specs (editable)</summary>
+<div class="row"><div><label for="pipsize">Pip size (price)</label><input id="pipsize" type="number" step="any"></div>
+<div><label for="contract">Contract size (units/lot)</label><input id="contract" type="number" step="any"></div></div>
+<label for="q2u">Quote currency to USD rate</label><input id="q2u" type="number" step="any">
+<div class="note" id="q2n"></div></details>
+</div>
+
+<div>
+<div id="warn"></div>
+<div class="big">
+<div><small>Lot size</small><b id="o-lots">-</b></div>
+<div><small>Risk amount</small><b class="loss" id="o-risk">-</b></div>
+<div><small>Profit at TP</small><b class="win" id="o-prof">-</b></div>
+<div><small>Reward : risk (net)</small><b id="o-rr">-</b></div>
+</div>
+<div class="card"><h2>Trade plan</h2><div class="wrap"><table id="plan"></table></div></div>
+<div class="card" style="margin-top:12px"><h2>Profit ladder (R multiples)</h2><div class="wrap"><table id="ladder"></table></div></div>
+</div>
+</section>
+
+<section id="p2" class="grid" hidden>
+<div class="card">
+<h2>Your rules</h2>
+<div class="row"><div><label for="dl">Max daily loss (%)</label><input id="dl" type="number" step="any" value="3"></div>
+<div><label for="mt">Max trades per day</label><input id="mt" type="number" value="3"></div></div>
+<div class="row"><div><label for="wr">Win rate (%)</label><input id="wr" type="number" step="any" value="45"></div>
+<div><label for="tpm">Trades per month</label><input id="tpm" type="number" value="40"></div></div>
+<div class="note">Uses the balance, risk and reward from the Position calculator tab.</div>
+</div>
+<div>
+<div class="big">
+<div><small>Expectancy per trade</small><b id="m-exp">-</b></div>
+<div><small>Break-even win rate</small><b id="m-be">-</b></div>
+<div><small>Max loss per day</small><b class="loss" id="m-dl">-</b></div>
+<div><small>Expected per month</small><b id="m-mo">-</b></div>
+</div>
+<div class="card"><h2>Daily limits</h2><div class="wrap"><table id="daily"></table></div></div>
+<div class="card" style="margin-top:12px"><h2>Losing streak survival</h2><div class="wrap"><table id="streak"></table></div></div>
+</div>
+</section>
+<section id="pw" class="pw" hidden><div class="card" style="max-width:560px">
+<h2>Money management is a Pro feature</h2>
+<div class="price">$4.99 <span class="note">/ 30 days</span></div>
+<p>Unlock daily loss limits, expectancy, break-even win rate and losing-streak tables. The lot size calculator stays free.</p>
+<div class="warnbox" role="alert"><b>⚠ Warning:</b> Send only BNB Chain assets. If you don’t, your money may get lost.</div>
+<ol><li>Send exactly <b id="amt"></b> <b>USDT</b> (or USDC) on the <b>BNB Smart Chain (BEP20)</b> network to this address. The extra digits identify your payment, so do not round the amount.
+<input id="wal" readonly><button class="btn" id="cp" type="button">Copy address</button></li>
+<li>Paste the transaction ID (TXID) from your wallet or exchange.
+<input id="txid" placeholder="Transaction ID (0x…)" autocomplete="off"><button class="btn" id="vf" type="button">Verify &amp; activate</button></li></ol>
+<div id="vmsg" class="note" role="status"></div>
+<div class="note">Your 30 days start from the time of payment. After they end, Money management locks again until you pay again. Paying while Pro is active adds 30 more days.</div>
+</div></section>
+<p class="note">Educational tool, not financial advice. Pip values for non-USD quote currencies use the rate you enter, so check the result against your broker’s own calculator before trading. Trading leveraged products can lose more than you expect.</p>
+</main>
+<script>
+(function(){
+var M=[
+["EURUSD",.0001,1e5,"USD",1.085,1,5],["GBPUSD",.0001,1e5,"USD",1.27,1.2,5],["AUDUSD",.0001,1e5,"USD",.66,1.2,5],["NZDUSD",.0001,1e5,"USD",.61,1.5,5],
+["USDJPY",.01,1e5,"BASE",156,1,3],["USDCHF",.0001,1e5,"BASE",.89,1.5,5],["USDCAD",.0001,1e5,"BASE",1.36,1.5,5],
+["EURJPY",.01,1e5,"JPY",169,1.8,3],["GBPJPY",.01,1e5,"JPY",198,2.5,3],["EURGBP",.0001,1e5,"GBP",.854,1.5,5],
+["XAUUSD (Gold)",.1,100,"USD",2650,3,2],["XAGUSD (Silver)",.01,5000,"USD",31,3,3],
+["US30",1,1,"USD",42000,2,1],["NAS100",1,1,"USD",21000,1.5,1],["BTCUSD",1,1,"USD",95000,20,1],["ETHUSD",1,1,"USD",3500,2,1],["Custom",.0001,1e5,"USD",1,1,5]];
+var QD={JPY:.0064,GBP:1.27};
+var $=function(i){return document.getElementById(i)};
+var st={dir:"buy",rm:"pct",tm:"pips"},last=null;
+var mk=$("mkt");M.forEach(function(m,i){var o=document.createElement("option");o.value=i;o.textContent=m[0];mk.appendChild(o)});
+function f2(n){return isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"-"}
+function usd(n){return (n<0?"-$":"$")+f2(Math.abs(n))}
+function num(i){var v=parseFloat($(i).value);return isFinite(v)?v:0}
+function pdec(ps){return Math.max(0,Math.round(-Math.log10(ps)))+1}
+function loadM(){var m=M[mk.value];$("pipsize").value=m[1];$("contract").value=m[2];$("price").value=m[4];$("spread").value=m[5];
+ if(m[3]==="USD"){$("q2u").value=1;$("q2u").disabled=true;$("q2n").textContent="Quote currency is USD, so the rate is 1."}
+ else if(m[3]==="BASE"){$("q2u").disabled=true;$("q2n").textContent="USD is the base currency, so the rate is calculated as 1 ÷ entry price."}
+ else{$("q2u").value=QD[m[3]];$("q2u").disabled=false;$("q2n").textContent="Enter today’s "+m[3]+" to USD rate, for example 1 "+m[3]+" = "+QD[m[3]]+" USD."}
+ if(mk.value==M.length-1){$("q2u").disabled=false;$("q2n").textContent="Custom market: set pip size, contract size and the quote currency to USD rate."}
+ calc()}
+function q2u(){var m=M[mk.value];if(m[3]==="BASE"){var p=num("price");return p>0?1/p:0}return num("q2u")}
+function calc(){
+ var bal=num("bal"),lev=Math.max(num("lev"),1),price=num("price"),sp=num("spread"),sl=num("sl"),ps=num("pipsize"),ct=num("contract"),comm=num("comm"),step=parseFloat($("step").value);
+ var risk=st.rm==="pct"?bal*num("risk")/100:num("risk");
+ var tp=st.tm==="pips"?num("tp"):sl*num("tp");
+ $("tpl").textContent=st.tm==="pips"?"Take profit (pips)":"Reward per 1 risk (RR)";
+ $("rl").textContent=st.rm==="pct"?"Risk per trade (%)":"Risk per trade (USD)";
+ var w=[],pv=ps*ct*q2u();
+ if(!(bal>0&&sl>0&&ps>0&&ct>0&&pv>0&&price>0&&risk>0)){$("warn").innerHTML='<div class="msg">Fill in balance, risk, stop loss and entry price to see results.</div>';last=null;return}
+ var lossPerLot=(sl+sp)*pv+comm;
+ var lots=Math.floor(risk/lossPerLot/step+1e-9)*step;lots=Math.round(lots*1e6)/1e6;
+ if(lots<step){lots=step;w.push("Your risk amount is too small for the minimum lot ("+step+"). Trading the minimum lot risks "+usd(lots*lossPerLot)+", more than planned.")}
+ var aLoss=lots*lossPerLot,aProf=lots*((tp-sp)*pv)-lots*comm;
+ var rr=aProf/aLoss,grr=tp/sl;
+ var notional=lots*ct*price*q2u(),margin=notional/lev;
+ var d=pdec(ps),b=st.dir==="buy"?1:-1;
+ var slP=price-b*sl*ps,tpP=price+b*tp*ps,beP=price+b*sp*ps;
+ if(margin>bal)w.push("Required margin ("+usd(margin)+") is higher than your balance. Lower the lot size or raise leverage.");
+ else if(margin>bal*.5)w.push("This trade uses "+(margin/bal*100).toFixed(0)+"% of your balance as margin.");
+ if(st.rm==="pct"&&num("risk")>2)w.push("Risking more than 2% per trade is aggressive. A short losing streak can hurt your account badly.");
+ if(tp<=sp)w.push("Take profit is smaller than the spread, so this trade cannot win after costs.");
+ $("warn").innerHTML=w.map(function(x){return'<div class="msg">'+x+'</div>'}).join("");
+ $("o-lots").textContent=lots.toFixed(String(step).split(".")[1]?String(step).split(".")[1].length:0);
+ $("o-risk").textContent=usd(-aLoss);$("o-prof").textContent=usd(aProf);$("o-rr").textContent="1 : "+(rr>0?rr.toFixed(2):"0");
+ var rows=[["Pip value (1 lot)",usd(pv)],["Pip value (this trade)",usd(pv*lots)],["Units traded",(lots*ct).toLocaleString("en-US",{maximumFractionDigits:3})],
+ ["Entry",price.toFixed(d)],["Stop loss price",slP.toFixed(d)],["Take profit price",tpP.toFixed(d)],["Break-even price (after spread)",beP.toFixed(d)],
+ ["Stop loss / Take profit (pips)",sl+" / "+(+tp.toFixed(2))],["Spread cost",usd(sp*pv*lots)],["Commission",usd(comm*lots)],
+ ["Max loss at SL (incl. spread, fees)",usd(-aLoss)],["Net profit at TP",usd(aProf)],["Actual risk of balance",(aLoss/bal*100).toFixed(2)+"%"],
+ ["Gross RR (before costs)","1 : "+grr.toFixed(2)],["Notional value",usd(notional)],["Margin required",usd(margin)+" ("+(margin/bal*100).toFixed(1)+"%)"],["Free margin after entry",usd(bal-margin)]];
+ $("plan").innerHTML=rows.map(function(r){return"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("");
+ var lad="<tr><th>Target</th><th>Price</th><th>Pips</th><th>Net profit</th></tr>";
+ [.5,1,1.5,2,3,4,5].forEach(function(k){var pp=sl*k;lad+="<tr><td>"+k+"R</td><td>"+(price+b*pp*ps).toFixed(d)+"</td><td>"+(+pp.toFixed(1))+"</td><td class='win'>"+usd(lots*(pp-sp)*pv-lots*comm)+"</td></tr>"});
+ $("ladder").innerHTML=lad;
+ last={bal:bal,loss:aLoss,prof:aProf,rr:rr};mm()}
+function mm(){
+ if(!last){return}
+ var wr=num("wr")/100,dl=num("dl")/100,mt=Math.max(num("mt"),1),tpm=num("tpm");
+ var ex=wr*last.prof-(1-wr)*last.loss,exR=ex/last.loss,be=last.loss/(last.loss+last.prof);
+ $("m-exp").innerHTML='<span class="'+(ex>=0?"win":"loss")+'">'+usd(ex)+"</span>";
+ $("m-be").textContent=isFinite(be)?(be*100).toFixed(1)+"%":"-";
+ var cap=last.bal*dl;$("m-dl").textContent=usd(-cap);
+ $("m-mo").innerHTML='<span class="'+(ex>=0?"win":"loss")+'">'+usd(ex*tpm)+"</span>";
+ var maxT=Math.floor(cap/last.loss+1e-9);
+ var dr=[["Max loss allowed today",usd(cap)],["Losses you can take at this risk",maxT+" trades"],["Suggested risk per trade for "+mt+" trades",usd(cap/mt)+" ("+(cap/mt/last.bal*100).toFixed(2)+"%)"],
+ ["Expectancy in R","<span class='"+(exR>=0?"win":"loss")+"'>"+exR.toFixed(2)+"R</span>"],["Verdict",ex>0?"Positive edge at "+(wr*100).toFixed(0)+"% win rate":"No edge: win rate is below break-even"]];
+ $("daily").innerHTML=dr.map(function(r){return"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("");
+ var rp=last.loss/last.bal,s="<tr><th>Losses in a row</th><th>Balance left</th><th>Drawdown</th><th>Gain to recover</th></tr>";
+ [1,3,5,8,10,15,20].forEach(function(n){var left=last.bal*Math.pow(1-rp,n),dd=1-left/last.bal,rec=1/(1-dd)-1;
+  s+="<tr><td>"+n+"</td><td>"+usd(left)+"</td><td class='loss'>-"+(dd*100).toFixed(1)+"%</td><td>+"+(rec*100).toFixed(1)+"%</td></tr>"});
+ $("streak").innerHTML=s}
+function seg(id,key){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ Array.prototype.forEach.call($(id).children,function(c){c.classList.remove("on")});b.classList.add("on");st[key]=b.dataset.v;
+ if(id==="tm"){$("tp").value=st.tm==="rr"?2:40}calc()})}
+seg("dir","dir");seg("rm","rm");seg("tm","tm");
+mk.addEventListener("change",loadM);
+["price","spread","bal","lev","risk","sl","tp","comm","step","pipsize","contract","q2u"].forEach(function(i){$(i).addEventListener("input",calc)});
+["dl","mt","wr","tpm"].forEach(function(i){$(i).addEventListener("input",mm)});
+var CFG={wallet:"0xd9C5edFD85296683F6a4DE3943DFeDB238D56316",rpc:"https://bsc-dataseed.binance.org",tokens:{"0x55d398326f99059ff775485246999027b3197955":"USDT","0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d":"USDC"},price:4.99,days:30,maxAgeHours:72};
+var TT="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+var cur=1;
+function ld(){try{return JSON.parse(localStorage.getItem("pro")||"{}")}catch(e){return{}}}
+function sv(o){try{localStorage.setItem("pro",JSON.stringify(o))}catch(e){}}
+function isPro(){var p=ld();return !!(p.exp&&p.exp>Date.now())}
+var memoAmt;
+function payAmt(){var p=ld();if(!p.amt){p.amt=memoAmt||(memoAmt=(4.99+(1+Math.floor(Math.random()*9999))/1e6).toFixed(6));sv(p)}return p.amt}
+function show(){var pro=isPro(),p=ld();
+ $("p1").hidden=cur!==1;$("p2").hidden=!(cur===2&&pro);$("pw").hidden=!(cur===2&&!pro);
+ $("t1").classList.toggle("on",cur===1);$("t2").classList.toggle("on",cur===2);
+ $("amt").textContent=payAmt();
+ $("lk").textContent=pro?"Pro · "+Math.ceil((p.exp-Date.now())/864e5)+"d left":"🔒 Pro"}
+function msg(t){$("vmsg").textContent=t}
+var RPCS=["https://bsc-dataseed.binance.org","https://bsc-dataseed1.defibit.io","https://bsc-rpc.publicnode.com"];
+function rpc(m,pr,i){i=i||0;return fetch(RPCS[i],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:m,params:pr})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw 0;return j.result}).catch(function(e){if(i+1<RPCS.length)return rpc(m,pr,i+1);throw e})}
+function verify(){
+ var h=$("txid").value.trim().toLowerCase().replace(/^0x/,"");
+ if(!/^[0-9a-f]{64}$/.test(h)){msg("The TXID must be 64 characters (numbers and letters a-f), with or without 0x.");return}
+ var id="0x"+h;payAmt();var p=ld();p.used=p.used||[];
+ if(p.used.indexOf(id)>-1){msg("This transaction was already used.");return}
+ msg("Checking the blockchain…");
+ rpc("eth_getTransactionReceipt",[id]).then(function(rc){
+  if(!rc){msg("Transaction not found yet. Make sure it is on BNB Smart Chain, wait a minute and try again.");return}
+  if(rc.status!=="0x1"){msg("This transaction failed on the blockchain.");return}
+  var to32="0x"+"000000000000000000000000"+CFG.wallet.slice(2).toLowerCase(),amt=0,sym="";
+  (rc.logs||[]).forEach(function(l){var tk=CFG.tokens[String(l.address).toLowerCase()];
+   if(tk&&l.topics&&l.topics[0]===TT&&l.topics.length>=3&&String(l.topics[2]).toLowerCase()===to32){amt+=Number(BigInt(l.data)/BigInt("1000000000000"))/1e6;sym=tk}});
+  if(!sym){msg("No USDT or USDC transfer to our address found in this transaction.");return}
+  if(Math.round(amt*1e6)!==Math.round(Number(p.amt)*1e6)){msg("Amount received was "+amt+" "+sym+". Please send exactly "+p.amt+" (the extra digits identify your payment).");return}
+  return rpc("eth_getBlockByNumber",[rc.blockNumber,false]).then(function(b){
+   var ts=parseInt(b.timestamp,16)*1000;
+   if(!ts||Date.now()-ts>CFG.maxAgeHours*36e5){msg("This transaction is too old to activate Pro.");return}
+   var base=p.exp&&p.exp>Date.now()?p.exp:ts;
+   p.exp=base+CFG.days*864e5;p.used.push(id);delete p.amt;sv(p);
+   msg("Payment confirmed. Pro is active.");show()})
+ }).catch(function(){msg("Could not reach the blockchain checker. Please try again.")})}
+$("wal").value=CFG.wallet;
+$("cp").onclick=function(){try{navigator.clipboard.writeText(CFG.wallet);$("cp").textContent="Copied"}catch(e){$("wal").select()}};
+$("vf").onclick=verify;
+$("t1").onclick=function(){cur=1;show()};$("t2").onclick=function(){cur=2;show()};
+setInterval(show,6e4);
+loadM();show();
+})();
+</script>
+</body>
+</html>
